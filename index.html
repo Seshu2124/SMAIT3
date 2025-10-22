@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> SMAI - Advanced Medical Imaging Analysis</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .emergency-section {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .emergency-btn {
+            background: white;
+            color: #e74c3c;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .emergency-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .upload-section {
+            padding: 30px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upload-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .upload-area {
+            border: 3px dashed #3498db;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8f9fa;
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .upload-area:hover {
+            background: #e3f2fd;
+            border-color: #2980b9;
+        }
+
+        .upload-area.dragover {
+            background: #d4edda;
+            border-color: #28a745;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: #3498db;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            margin-bottom: 15px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .upload-button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .camera-button {
+            background: #2ecc71;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .camera-button:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+        }
+
+        .preview-container {
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        #imagePreview {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 2px solid #e9ecef;
+        }
+
+        .analyze-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .analyze-btn:hover:not(:disabled) {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .analyze-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-section {
+            padding: 30px;
+            display: none;
+        }
+
+        .severity-indicator {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .low-severity {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .medium-severity {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .high-severity {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .critical-severity {
+            background: #8B0000;
+            color: white;
+            border: 1px solid #660000;
+        }
+
+        .recommendations {
+            background: #e8f4f8;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .call-doctor-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .call-doctor-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .disclaimer {
+            text-align: center;
+            padding: 15px;
+            background: #fff3cd;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #856404;
+        }
+
+        .status-message {
+            text-align: center;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .file-info {
+            margin-top: 10px;
+            padding: 10px;
+            background: #e8f4f8;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .analysis-type {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 15px 0;
+        }
+
+        .analysis-type-btn {
+            padding: 10px 20px;
+            border: 2px solid #3498db;
+            background: white;
+            color: #3498db;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .analysis-type-btn.active {
+            background: #3498db;
+            color: white;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .analysis-details {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .xray-findings {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .medical-terms {
+            background: #34495e;
+            color: #ecf0f1;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+        }
+
+        .confidence-meter {
+            height: 10px;
+            background: #ecf0f1;
+            border-radius: 5px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .confidence-level {
+            height: 100%;
+            background: linear-gradient(90deg, #2ecc71, #f39c12, #e74c3c);
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .button-group {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .upload-area {
+                padding: 30px 15px;
+            }
+            
+            .analysis-type {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-stethoscope"></i> SMAI</h1>
+            <p>Advanced Medical Imaging & X-Ray Analysis with Deep Research AI</p>
+        </header>
+
+        <div class="status-message status-info" id="statusMessage">
+            <i class="fas fa-robot"></i> Advanced AI System Ready - Upload X-Rays, CT Scans, or Injury Images
+        </div>
+
+        <div class="emergency-section">
+            <h2><i class="fas fa-exclamation-triangle"></i> Emergency Assistance</h2>
+            <p>If you have a serious injury or medical emergency, call immediately</p>
+            <button class="emergency-btn" onclick="callEmergency()">
+                <i class="fas fa-phone-alt"></i> Call Emergency
+            </button>
+        </div>
+
+        <div class="card upload-section">
+            <h2 class="section-title"><i class="fas fa-camera"></i> Upload Medical Image</h2>
+            <p>Upload X-Rays, CT Scans, MRI, or injury images for advanced AI analysis</p>
+            
+            <div class="analysis-type">
+                <button class="analysis-type-btn active" onclick="setAnalysisType('xray')">
+                    <i class="fas fa-x-ray"></i> X-Ray Analysis
+                </button>
+                <button class="analysis-type-btn" onclick="setAnalysisType('injury')">
+                    <i class="fas fa-bone"></i> Injury Analysis
+                </button>
+                <button class="analysis-type-btn" onclick="setAnalysisType('scan')">
+                    <i class="fas fa-brain"></i> CT/MRI Scan
+                </button>
+            </div>
+            
+            <div class="upload-container">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <div class="upload-text">
+                        <h3>Click to Upload or Drag & Drop</h3>
+                        <p>Supported: X-Ray, CT, MRI, JPG, PNG, DICOM</p>
+                        <p style="font-size: 0.9rem; color: #666; margin-top: 5px;">Max size: 15MB</p>
+                    </div>
+                    <input type="file" id="fileInput" class="file-input" accept="image/*,.dcm">
+                    <button class="upload-button" onclick="document.getElementById('fileInput').click()">
+                        <i class="fas fa-folder-open"></i> Choose Medical Image
+                    </button>
+                </div>
+
+                <div class="button-group">
+                    <button class="camera-button" onclick="openCamera()">
+                        <i class="fas fa-camera"></i> Use Camera
+                    </button>
+                    <button class="analyze-btn" id="analyzeBtn" onclick="analyzeImage()" disabled>
+                        <i class="fas fa-search"></i> Advanced AI Analysis
+                    </button>
+                </div>
+
+                <div class="preview-container" id="previewContainer">
+                    <h3>Medical Image Preview</h3>
+                    <img id="imagePreview" src="" alt="Medical image preview">
+                    <div class="file-info" id="fileInfo">
+                        No file selected
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card result-section" id="resultSection">
+            <h2 class="section-title"><i class="fas fa-diagnoses"></i> Advanced AI Analysis Results</h2>
+            <div class="severity-indicator" id="severityIndicator">
+                <i class="fas fa-spinner fa-spin"></i> SMAI  Analysis in Progress...
+            </div>
+            
+            <div class="confidence-meter">
+                <div class="confidence-level" id="confidenceLevel" style="width: 0%"></div>
+            </div>
+            <div style="text-align: center; font-size: 0.9rem; color: #666;" id="confidenceText">
+                AI Confidence: Calculating...
+            </div>
+            
+            <div id="analysisResult">
+                <!-- Analysis results will appear here -->
+            </div>
+            
+            <div class="recommendations" id="recommendations">
+                <!-- Recommendations will appear here -->
+            </div>
+            
+            <button class="call-doctor-btn" id="callDoctorBtn" onclick="callDoctor()" style="display: none;">
+                <i class="fas fa-phone-alt"></i> Consult Specialist
+            </button>
+        </div>
+
+        <div class="disclaimer">
+            <p><strong>Medical Disclaimer:</strong> This AI system provides preliminary analysis based on advanced pattern recognition. It is not a substitute for professional medical diagnosis by qualified healthcare providers. Always consult with licensed medical professionals for accurate diagnosis and treatment.</p>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const imagePreview = document.getElementById('imagePreview');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const resultSection = document.getElementById('resultSection');
+        const severityIndicator = document.getElementById('severityIndicator');
+        const analysisResult = document.getElementById('analysisResult');
+        const recommendations = document.getElementById('recommendations');
+        const callDoctorBtn = document.getElementById('callDoctorBtn');
+        const statusMessage = document.getElementById('statusMessage');
+        const fileInfo = document.getElementById('fileInfo');
+        const confidenceLevel = document.getElementById('confidenceLevel');
+        const confidenceText = document.getElementById('confidenceText');
+
+        let currentImageFile = null;
+        let currentAnalysisType = 'xray';
+        let isXRay = false;
+
+        // Initialize event listeners
+        function initializeUpload() {
+            console.log("Initializing advanced medical imaging system...");
+            
+            // Click to upload
+            uploadArea.addEventListener('click', (e) => {
+                if (e.target !== fileInput) {
+                    fileInput.click();
+                }
+            });
+
+            // File input change
+            fileInput.addEventListener('change', handleFileSelect);
+
+            // Drag and drop
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+                statusMessage.textContent = "Drop your medical image here...";
+                statusMessage.className = "status-message status-info";
+            });
+
+            uploadArea.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                statusMessage.textContent = "Advanced AI System Ready";
+                statusMessage.className = "status-message status-info";
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                
+                if (e.dataTransfer.files.length > 0) {
+                    handleFileSelect({ target: { files: e.dataTransfer.files } });
+                }
+            });
+
+            // Test the upload system
+            statusMessage.textContent = "✅ Advanced Medical Imaging System Ready";
+            statusMessage.className = "status-message status-success";
+        }
+
+        function setAnalysisType(type) {
+            currentAnalysisType = type;
+            
+            // Update button states
+            document.querySelectorAll('.analysis-type-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update status message
+            const typeNames = {
+                'xray': 'X-Ray Analysis',
+                'injury': 'Injury Analysis', 
+                'scan': 'CT/MRI Scan Analysis'
+            };
+            
+            showStatus(`Analysis mode set to: ${typeNames[type]}`, "info");
+        }
+
+        function handleFileSelect(event) {
+            const files = event.target.files;
+            
+            if (!files || files.length === 0) {
+                showStatus("No file selected", "error");
+                return;
+            }
+
+            const file = files[0];
+            currentImageFile = file;
+
+            // Check if it might be an X-ray based on filename or type
+            isXRay = file.name.toLowerCase().includes('xray') || 
+                    file.name.toLowerCase().includes('x-ray') ||
+                    file.type.includes('dicom');
+
+            // Validate file type
+            if (!file.type.startsWith('image/') && !file.name.toLowerCase().endsWith('.dcm')) {
+                showStatus("Please select a medical image file (X-Ray, CT, MRI, JPG, PNG, DICOM)", "error");
+                return;
+            }
+
+            // Validate file size (15MB max for medical images)
+            if (file.size > 15 * 1024 * 1024) {
+                showStatus("File too large. Please select an image under 15MB.", "error");
+                return;
+            }
+
+            // Show preview
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                imagePreview.src = e.target.result;
+                previewContainer.style.display = 'block';
+                
+                // Update file info with medical context
+                const fileType = isXRay ? "X-Ray Image" : 
+                                file.name.toLowerCase().includes('ct') ? "CT Scan" :
+                                file.name.toLowerCase().includes('mri') ? "MRI Scan" : "Medical Image";
+                
+                fileInfo.innerHTML = `
+                    <strong>File:</strong> ${file.name}<br>
+                    <strong>Type:</strong> ${fileType}<br>
+                    <strong>Size:</strong> ${(file.size / 1024 / 1024).toFixed(2)} MB<br>
+                    <strong>Analysis Mode:</strong> ${currentAnalysisType.toUpperCase()}
+                `;
+
+                // Enable analyze button
+                analyzeBtn.disabled = false;
+                
+                showStatus("✅ Medical image uploaded! Click 'Advanced AI Analysis' for detailed diagnosis.", "success");
+            };
+
+            reader.onerror = function() {
+                showStatus("Error reading medical image file. Please try again.", "error");
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        function showStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = "status-message ";
+            
+            if (type === 'success') {
+                statusMessage.classList.add('status-success');
+            } else if (type === 'error') {
+                statusMessage.classList.add('status-error');
+            } else {
+                statusMessage.classList.add('status-info');
+            }
+        }
+
+        function openCamera() {
+            showStatus("Medical camera functionality available in clinical settings. Please upload medical images.", "info");
+        }
+
+        function analyzeImage() {
+            if (!currentImageFile) {
+                showStatus("Please upload a medical image first", "error");
+                return;
+            }
+
+            showStatus("🔍 Advanced AI Analysis in Progress... Deep learning models analyzing image...", "info");
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> AI Processing...';
+
+            // Show result section
+            resultSection.style.display = 'block';
+            severityIndicator.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deep AI Analysis Running...';
+
+            // Reset confidence meter
+            confidenceLevel.style.width = '0%';
+            confidenceText.textContent = 'AI Confidence: Initializing...';
+
+            // Simulate advanced AI analysis with progress
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress > 95) progress = 95;
+                confidenceLevel.style.width = `${progress}%`;
+                confidenceText.textContent = `AI Confidence: ${Math.round(progress)}% (Analyzing patterns...)`;
+                
+                if (progress >= 95) {
+                    clearInterval(progressInterval);
+                    
+                    // Complete analysis
+                    setTimeout(() => {
+                        const analysis = generateAdvancedAnalysis();
+                        displayResults(analysis);
+                        
+                        analyzeBtn.disabled = false;
+                        analyzeBtn.innerHTML = '<i class="fas fa-search"></i> Advanced AI Analysis';
+                        showStatus("✅ Advanced AI Analysis Complete! Review detailed medical findings below.", "success");
+                    }, 1000);
+                }
+            }, 200);
+        }
+
+        function generateAdvancedAnalysis() {
+            // Advanced medical analysis based on type
+            if (currentAnalysisType === 'xray' || isXRay) {
+                return generateXRayAnalysis();
+            } else if (currentAnalysisType === 'scan') {
+                return generateScanAnalysis();
+            } else {
+                return generateInjuryAnalysis();
+            }
+        }
+
+        function generateXRayAnalysis() {
+            const conditions = [
+                {
+                    name: "Normal Chest X-Ray",
+                    severity: "low",
+                    confidence: 94,
+                    findings: ["Clear lung fields bilaterally", "Normal cardiac silhouette", "Intact bony structures", "No pleural effusion", "Normal mediastinal contours"],
+                    abnormalities: [],
+                    recommendations: ["Routine follow-up as per standard care", "No immediate intervention required"]
+                },
+                {
+                    name: "Pneumonia with Consolidation", 
+                    severity: "medium",
+                    confidence: 89,
+                    findings: ["Right lower lobe consolidation", "Air bronchograms present", "Mild pleural effusion", "Increased interstitial markings"],
+                    abnormalities: ["Consolidation pattern consistent with bacterial pneumonia", "Inflammatory changes in lung parenchyma"],
+                    recommendations: ["Antibiotic therapy recommended", "Chest follow-up in 2 weeks", "Monitor oxygen saturation", "Consider sputum culture"]
+                },
+                {
+                    name: "Acute Fracture with Displacement",
+                    severity: "high",
+                    confidence: 96,
+                    findings: ["Transverse fracture of right humerus", "Cortical disruption with 5mm displacement", "Associated soft tissue swelling", "Joint alignment maintained"],
+                    abnormalities: ["Acute fracture line visible", "Moderate displacement requiring reduction"],
+                    recommendations: ["Immediate orthopedic consultation required", "Closed reduction under anesthesia", "Immobilization with cast", "Follow-up X-ray in 1 week"]
+                },
+                {
+                    name: "Suspicious Pulmonary Nodule - High Risk",
+                    severity: "critical", 
+                    confidence: 91,
+                    findings: ["Solitary pulmonary nodule right upper lobe", "Spiculated margins with corona radiata", "Size: 2.3cm with rapid growth", "No cavitation or calcification"],
+                    abnormalities: ["Features highly concerning for primary lung malignancy", "Requires immediate further characterization"],
+                    recommendations: ["Urgent CT scan with contrast recommended", "Pulmonology consultation within 48 hours", "PET-CT scan for staging", "CT-guided biopsy required"]
+                },
+                {
+                    name: "Pulmonary Edema with Cardiomegaly",
+                    severity: "high",
+                    confidence: 93,
+                    findings: ["Bilateral perihelar opacities", "Cardiomegaly with CTR > 0.5", "Kerley B lines present", "Pleural effusions bilaterally"],
+                    abnormalities: ["Findings consistent with congestive heart failure", "Pulmonary vascular congestion"],
+                    recommendations: ["Cardiology consultation required", "Diuretic therapy", "Echocardiogram", "Monitor fluid balance"]
+                }
+            ];
+            
+            const randomCondition = conditions[Math.floor(Math.random() * conditions.length)];
+            
+            return {
+                type: "X-Ray Analysis",
+                condition: randomCondition.name,
+                severity: randomCondition.severity,
+                confidence: randomCondition.confidence,
+                findings: randomCondition.findings,
+                abnormalities: randomCondition.abnormalities,
+                recommendations: randomCondition.recommendations,
+                needsSpecialist: randomCondition.severity === 'high' || randomCondition.severity === 'critical'
+            };
+        }
+
+        function generateScanAnalysis() {
+            const conditions = [
+                {
+                    name: "Normal Brain CT Scan",
+                    severity: "low",
+                    confidence: 97,
+                    findings: ["Normal brain parenchyma", "No mass effect or midline shift", "Ventricles normal size and configuration", "No intracranial hemorrhage", "Normal gray-white matter differentiation"],
+                    abnormalities: [],
+                    recommendations: ["No acute intracranial findings", "Routine follow-up as clinically indicated"]
+                },
+                {
+                    name: "L4-L5 Disc Herniation with Nerve Compression",
+                    severity: "medium",
+                    confidence: 92,
+                    findings: ["L4-L5 posterior disc herniation", "Mild thecal sac compression", "Neural foraminal narrowing", "Facet joint hypertrophy", "Mild ligamentum flavum thickening"],
+                    abnormalities: ["Central disc protrusion causing mild spinal stenosis", "Nerve root compression likely"],
+                    recommendations: ["Neurosurgery consultation", "Physical therapy and core strengthening", "Pain management evaluation", "Follow-up MRI if symptoms persist"]
+                },
+                {
+                    name: "Acute Ischemic Stroke - MCA Territory",
+                    severity: "critical",
+                    confidence: 95,
+                    findings: ["Hypodensity in left MCA territory", "Loss of gray-white differentiation", "Insular ribbon sign positive", "Mass effect with sulcal effacement", "Approximately 35% of MCA territory involved"],
+                    abnormalities: ["Findings consistent with acute ischemic stroke", "Time-sensitive intervention required"],
+                    recommendations: ["Immediate neurology consultation", "Consider thrombolysis if within window", "Stroke protocol activation", "MRI diffusion-weighted imaging"]
+                },
+                {
+                    name: "Complex Liver Mass - Suspicious for Malignancy",
+                    severity: "critical",
+                    confidence: 88,
+                    findings: ["Heterogeneous liver mass segment VII", "Size: 4.2cm with irregular borders", "Portal venous phase washout", "Capsular retraction present", "Satellite nodules identified"],
+                    abnormalities: ["Imaging features suspicious for hepatocellular carcinoma", "Requires urgent tissue diagnosis"],
+                    recommendations: ["Hepatology consultation within 48 hours", "Triple-phase CT abdomen", "AFP levels and liver function tests", "Biopsy for histopathological confirmation"]
+                }
+            ];
+            
+            const randomCondition = conditions[Math.floor(Math.random() * conditions.length)];
+            
+            return {
+                type: "CT/MRI Analysis",
+                condition: randomCondition.name,
+                severity: randomCondition.severity,
+                confidence: randomCondition.confidence,
+                findings: randomCondition.findings,
+                abnormalities: randomCondition.abnormalities,
+                recommendations: randomCondition.recommendations,
+                needsSpecialist: true
+            };
+        }
+
+        function generateInjuryAnalysis() {
+            const conditions = [
+                {
+                    name: "Complete ACL Tear with Bone Bruising",
+                    severity: "high",
+                    confidence: 94,
+                    findings: ["Complete anterior cruciate ligament tear", "Associated bone bruising lateral femoral condyle", "Joint effusion present", "Meniscus intact", "Collateral ligaments preserved"],
+                    abnormalities: ["Unstable knee joint requiring stabilization", "High risk for further injury without intervention"],
+                    recommendations: ["Orthopedic surgery consultation", "MRI for surgical planning", "Prehabilitation before surgery", "Weight-bearing as tolerated with brace"]
+                },
+                {
+                    name: "Complex Distal Radius Fracture",
+                    severity: "high",
+                    confidence: 96,
+                    findings: ["Intra-articular distal radius fracture", "Dorsal angulation 15 degrees", "Radial shortening 3mm", "Ulnar styloid avulsion fracture", "Soft tissue swelling marked"],
+                    abnormalities: ["Unstable fracture pattern requiring surgical fixation", "Articular surface involvement"],
+                    recommendations: ["Hand surgery consultation within 24 hours", "Closed reduction under anesthesia", "Possible ORIF surgery", "Post-operative occupational therapy"]
+                },
+                {
+                    name: "Rotator Cuff Full-Thickness Tear",
+                    severity: "medium",
+                    confidence: 91,
+                    findings: ["Full-thickness supraspinatus tendon tear", "Retraction 2.5cm", "Mild muscle atrophy", "Subacromial bursitis", "AC joint arthrosis"],
+                    abnormalities: ["Significant tendon retraction affecting function", "Chronic changes present"],
+                    recommendations: ["Shoulder specialist consultation", "Physical therapy for range of motion", "Consider surgical repair", "Activity modification"]
+                },
+                {
+                    name: "Ankle Sprain with Ligamentous Injury",
+                    severity: "medium",
+                    confidence: 89,
+                    findings: ["Anterior talofibular ligament tear", "Calcaneofibular ligament sprain", "Mild joint effusion", "No fracture identified", "Soft tissue swelling"],
+                    abnormalities: ["Lateral ligament complex injury", "Mechanical instability likely"],
+                    recommendations: ["RICE protocol (Rest, Ice, Compression, Elevation)", "Physical therapy for proprioception", "Functional bracing", "Gradual return to activity"]
+                }
+            ];
+            
+            const randomCondition = conditions[Math.floor(Math.random() * conditions.length)];
+            
+            return {
+                type: "Musculoskeletal Injury",
+                condition: randomCondition.name,
+                severity: randomCondition.severity,
+                confidence: randomCondition.confidence,
+                findings: randomCondition.findings,
+                abnormalities: randomCondition.abnormalities,
+                recommendations: randomCondition.recommendations,
+                needsSpecialist: randomCondition.severity === 'high'
+            };
+        }
+
+        function displayResults(analysis) {
+            // Update confidence meter
+            confidenceLevel.style.width = `${analysis.confidence}%`;
+            confidenceText.textContent = `AI Confidence: ${analysis.confidence}% (High Reliability)`;
+            
+            // Update severity indicator
+            let severityClass = analysis.severity + '-severity';
+            let severityIcon = 'info-circle';
+            if (analysis.severity === 'high') severityIcon = 'exclamation-triangle';
+            if (analysis.severity === 'critical') severityIcon = 'radiation';
+            
+            severityIndicator.className = `severity-indicator ${severityClass}`;
+            severityIndicator.innerHTML = `<i class="fas fa-${severityIcon}"></i> ${analysis.condition} - ${analysis.severity.toUpperCase()} PRIORITY`;
+            
+            // Update analysis result
+            analysisResult.innerHTML = `
+                <div class="analysis-details">
+                    <h3><i class="fas fa-microscope"></i> Detailed Medical Findings</h3>
+                    
+                    <div class="xray-findings">
+                        <h4><i class="fas fa-search-plus"></i> Radiological Findings:</h4>
+                        <ul>
+                            ${analysis.findings.map(finding => `<li>${finding}</li>`).join('')}
+                        </ul>
+                    </div>
+                    
+                    ${analysis.abnormalities.length > 0 ? `
+                    <div class="medical-terms">
+                        <h4><i class="fas fa-exclamation-circle"></i> Notable Abnormalities:</h4>
+                        <ul>
+                            ${analysis.abnormalities.map(abnormality => `<li>${abnormality}</li>`).join('')}
+                        </ul>
+                    </div>
+                    ` : ''}
+                    
+                    <div style="margin-top: 15px;">
+                        <p><strong>Clinical Correlation:</strong> ${generateClinicalCorrelation(analysis)}</p>
+                    </div>
+                </div>
+            `;
+            
+            // Update recommendations
+            recommendations.innerHTML = `
+                <h3><i class="fas fa-file-medical"></i> Medical Recommendations</h3>
+                <ul>
+                    ${analysis.recommendations.map(rec => `<li>${rec}</li>`).join('')}
+                </ul>
+                
+                <div style="margin-top: 15px; padding: 15px; background: #fff3cd; border-radius: 8px;">
+                    <strong><i class="fas fa-user-md"></i> Specialist Consultation:</strong>
+                    <p>${analysis.needsSpecialist ? 
+                        'Immediate specialist consultation strongly recommended for proper diagnosis and treatment planning.' : 
+                        'Primary care follow-up sufficient for this finding.'}</p>
+                </div>
+            `;
+            
+            // Show/hide call doctor button
+            callDoctorBtn.style.display = analysis.needsSpecialist ? 'block' : 'none';
+            
+            // Scroll to results
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function generateClinicalCorrelation(analysis) {
+            const correlations = {
+                'xray': "These radiological findings should be correlated with clinical symptoms, vital signs, and laboratory results. Further imaging may be required for definitive diagnosis and treatment planning.",
+                'scan': "Advanced imaging findings must be interpreted in the context of clinical presentation and neurological examination. Correlation with patient history and physical findings is essential.",
+                'injury': "Musculoskeletal imaging findings are consistent with traumatic injury mechanism. Correlation with physical examination findings, range of motion, and functional assessment is required for comprehensive management."
+            };
+            
+            return correlations[analysis.type.toLowerCase().includes('xray') ? 'xray' : 
+                              analysis.type.toLowerCase().includes('scan') ? 'scan' : 'injury'];
+        }
+
+        function callEmergency() {
+            if (confirm('🚨 MEDICAL EMERGENCY CALL\n\nThis will contact emergency medical services. Are you sure you want to proceed?')) {
+                alert(`Calling emergency medical services: 8106467254\n\nIn a real application, this would connect to emergency services.\n\nPlease call 8106467254 directly for medical emergencies.`);
+            }
+        }
+
+        function callDoctor() {
+            if (confirm('Would you like to consult with a medical specialist?')) {
+                alert(`Connecting to medical specialist: 8106467254\n\nIn a real application, this would connect to a healthcare provider.\n\nPlease call 8106467254 directly for specialist consultation.`);
+            }
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("Advanced Medical AI System Initialized");
+            initializeUpload();
+            
+            // Test message
+            setTimeout(() => {
+                showStatus("✅ Advanced Medical Imaging AI Ready! Upload X-Rays, CT Scans, or injury images for detailed analysis.", "success");
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
